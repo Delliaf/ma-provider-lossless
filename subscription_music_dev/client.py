@@ -36,7 +36,12 @@ _DEVICE_PLATFORM = "Music Assistant"
 _DEVICE_FIELDS = ("label", "platform", "stream_codec_wifi", "stream_codec_cellular")
 
 type _Payload = dict[str, Any]
-type _CacheKey = tuple[str, str]
+type _RequestKey = tuple[str, str]
+type _CacheKey = _RequestKey | tuple[str, str, int]
+
+
+def _is_collection_key(key: _CacheKey) -> bool:
+    return key[0].startswith(("collection", "/api/playlist/"))
 
 
 class NativeQuality(StrEnum):
@@ -147,6 +152,7 @@ class LosslessClient:
         self._refresh_tasks: set[asyncio.Task[float]] = set()
         self._cache: OrderedDict[_CacheKey, tuple[float, _Payload]] = OrderedDict()
         self._pending: dict[_CacheKey, _PendingRequest] = {}
+        self._collection_generation = 0
 
     async def validate(self) -> int:
         """Validate the account and attach the shared per-account pacing and source locks."""
@@ -270,9 +276,10 @@ class LosslessClient:
         return await self._get_detail("playlist", source, item_id)
 
     def invalidate_collection_cache(self) -> None:
-        """Evict personal collection snapshots without clearing other metadata caches."""
+        """Start a fresh collection generation without cancelling existing readers."""
+        self._collection_generation += 1
         for key in list(self._cache):
-            if key[0].startswith("collection") or key[0].startswith("/api/playlist/"):
+            if _is_collection_key(key):
                 del self._cache[key]
 
     async def get_track(self, source: str, item_id: str) -> dict[str, Any]:
@@ -300,7 +307,7 @@ class LosslessClient:
 
     async def _cached_request(
         self,
-        key: _CacheKey,
+        key: _RequestKey,
         method: str,
         path: str,
         *,
@@ -319,26 +326,34 @@ class LosslessClient:
 
         return await self._coalesce(key, fetch)
 
-    async def _coalesce(self, key: _CacheKey, fetch: Callable[[], Awaitable[_Payload]]) -> _Payload:
+    async def _coalesce(
+        self, key: _RequestKey, fetch: Callable[[], Awaitable[_Payload]]
+    ) -> _Payload:
+        # A refresh must neither join an older fill nor let that fill repopulate its cache.
+        generation = self._collection_generation if _is_collection_key(key) else None
+        cache_key: _CacheKey = key if generation is None else (*key, generation)
         while True:
             if self._draining:
                 raise LosslessError("Lossless.am client is shutting down")
-            cached = self._cache_get(key)
+            cached = self._cache_get(cache_key)
             if cached is not None:
                 return cached
-            pending = self._pending.get(key)
+            pending = self._pending.get(cache_key)
             if pending is None or not pending.stopping:
                 break
             await _wait_requests([pending.task])
 
         async def cache_result() -> _Payload:
             result = await fetch()
-            self._cache_put(key, result)
+            if generation is None or generation == self._collection_generation:
+                self._cache_put(cache_key, result)
             return result
 
         if pending is None:
-            pending = self._pending[key] = _PendingRequest(asyncio.create_task(cache_result()))
-            pending.task.add_done_callback(lambda task: self._request_done(key, task))
+            pending = self._pending[cache_key] = _PendingRequest(
+                asyncio.create_task(cache_result())
+            )
+            pending.task.add_done_callback(lambda task: self._request_done(cache_key, task))
         pending.waiters += 1
         try:
             return deepcopy(await asyncio.shield(pending.task))

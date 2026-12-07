@@ -14,9 +14,10 @@
 
 ## Verified local candidate
 
-- Pinned Linux runtime: **260 passed, 1 skipped, 3 subtests passed** in 32.32 seconds; no live account credentials were mounted.
+- Pinned Linux runtime: **270 passed, 1 skipped, 3 subtests passed** in 30.82 seconds; no live account credentials were mounted.
 - Ruff lint/format passed; mypy checked 34 source files. Codespell and offline frozen-lock consistency checks passed locally.
 - The unchanged official Community Catalog `check-folder` code passed against this standalone tree in the compatible pinned Linux runtime.
+- The pre-publication review's cache-invalidation race was reproduced by eight failing regression cases, then fixed with generation-separated cache fills. Ten added cases cover late results, overlapping refreshes, cancellation, and draining. The earlier wording implying cross-source best-copy selection was removed from the README; search preserves source identity and service ordering instead.
 
 ## Remaining gates
 

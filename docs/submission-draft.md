@@ -29,7 +29,7 @@ The implementation expects an account-owner-provided session and does not automa
 
 - [x] Publish the provider repository with explicit authorization.
 - [x] Complete Linux tests/static checks and the official folder checker in the pinned compatible runtime.
-- [ ] Verify loading on the selected catalog channel and run GitHub Actions after authorized publication.
+- [x] Run GitHub Actions and official nightly/beta image checks; verify the latest release commit's results again before submission.
 - [ ] Verify domain availability and current catalog requirements at submission time.
 - [ ] Create and verify a compliant public release archive only after separate authorization.
 - [ ] Re-read the official issue form and requirements; obtain approval before submitting this text.

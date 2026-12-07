@@ -183,6 +183,113 @@ async def test_collection_invalidation_clears_only_collection_snapshots(
     ]
 
 
+@pytest.mark.parametrize("overlap", [False, True])
+@pytest.mark.parametrize(
+    ("method", "arguments"),
+    [
+        ("get_library", ()),
+        ("get_liked_tracks", ()),
+        ("get_user_playlist", ("0007",)),
+        ("get_catalog_playlist", ("main", "0007")),
+    ],
+)
+async def test_collection_invalidation_isolates_inflight_snapshots(
+    client: Any,
+    monkeypatch: pytest.MonkeyPatch,
+    method: str,
+    arguments: tuple[str, ...],
+    *,
+    overlap: bool,
+) -> None:
+    """An earlier reader may finish, but refresh readers must not join or cache its snapshot."""
+    started, release, joined = asyncio.Event(), asyncio.Event(), asyncio.Event()
+    calls = 0
+
+    async def fetch(*_args: object, **_kwargs: object) -> dict[str, int]:
+        nonlocal calls
+        calls += 1
+        snapshot = {"revision": calls}
+        if calls == 1:
+            started.set()
+            await release.wait()
+        return snapshot
+
+    monkeypatch.setattr(client, "_request_json", fetch)
+    read = getattr(client, method)
+
+    async def read_after_invalidation() -> Any:
+        joined.set()
+        return await read(*arguments)
+
+    tasks = [asyncio.create_task(read(*arguments))]
+    try:
+        await asyncio.wait_for(started.wait(), 5)
+        client.invalidate_collection_cache()
+        if overlap:
+            tasks.append(asyncio.create_task(read_after_invalidation()))
+            await asyncio.wait_for(joined.wait(), 5)
+        release.set()
+        assert await tasks[0] == {"revision": 1}
+        refreshed = await tasks[1] if overlap else await read(*arguments)
+        assert refreshed == {"revision": 2}
+        assert await read(*arguments) == {"revision": 2}
+        assert calls == 2
+    finally:
+        release.set()
+        for task in tasks:
+            if not task.done():
+                task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        await client.drain()
+
+
+@pytest.mark.parametrize("drain_all", [False, True])
+async def test_collection_generations_keep_cancellation_and_drain_scoped(
+    client: Any, monkeypatch: pytest.MonkeyPatch, *, drain_all: bool
+) -> None:
+    """Retain ownership of old fills without letting one reader cancel the new generation."""
+    started = [asyncio.Event(), asyncio.Event()]
+    release = asyncio.Event()
+    calls = 0
+
+    async def fetch(*_args: object, **_kwargs: object) -> dict[str, int]:
+        nonlocal calls
+        index = calls
+        calls += 1
+        started[index].set()
+        await release.wait()
+        return {"revision": index + 1}
+
+    monkeypatch.setattr(client, "_request_json", fetch)
+    tasks = [asyncio.create_task(client.get_library())]
+    try:
+        await asyncio.wait_for(started[0].wait(), 5)
+        client.invalidate_collection_cache()
+        tasks.append(asyncio.create_task(client.get_library()))
+        await asyncio.wait_for(started[1].wait(), 5)
+        if drain_all:
+            await client.drain()
+            results = await asyncio.gather(*tasks, return_exceptions=True)
+            assert all(isinstance(value, asyncio.CancelledError) for value in results)
+            with pytest.raises(_client_module.LosslessError, match="shutting down"):
+                await client.get_library()
+        else:
+            tasks[0].cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await tasks[0]
+            release.set()
+            assert await tasks[1] == {"revision": 2}
+            assert await client.get_library() == {"revision": 2}
+        assert calls == 2
+    finally:
+        release.set()
+        for task in tasks:
+            if not task.done():
+                task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        await client.drain()
+
+
 @pytest.mark.parametrize(
     ("payload", "field"),
     [
