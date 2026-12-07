@@ -9,3 +9,13 @@ __pycache__/
 .data/
 .DS_Store
 .hermes/
+# Account exports and local secrets must never enter source control.
+.env
+.env.*
+!.env.example
+*.har
+*.har.gz
+/client.json
+/credentials.json
+/session*.json
+/lossless-session*.json

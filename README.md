@@ -1,17 +1,56 @@
-# Lossless.am for Music Assistant
+<p align="center">
+  <img src="docs/assets/logo.png" width="96" height="96" alt="Lossless.am sound-wave logo">
+</p>
 
-External Music Assistant music provider for searching and streaming items from Lossless.am. This standalone repository keeps the existing provider domain, `subscription_music_dev`, for compatibility with saved Music Assistant configurations.
+<h1 align="center">Lossless.am for Music Assistant</h1>
 
-## What the provider offers
+<p align="center">Search your music. Keep your library. Play through Music Assistant.</p>
 
-- Search tracks, albums, and artists across Yandex Music and Zvuk by default, or select one source in provider settings. Search prefers the best available copy without requiring a quality filter to return a match.
-- Resolve and stream the exact source-qualified item returned by search; separate `(source, id)` identities prevent same-title items from different catalogs being conflated.
-- Expose the account's saved tracks, albums, artists, and playlists through Music Assistant's native library interfaces. Saved-library reads do not import editorial discovery results or edit the service account's collection.
-- Show the service's current **New** and **Popular** discovery collections through Music Assistant's native recommendation/browse interfaces. These are discovery results, not saved library items.
-- Use the service's supported quality selection; the provider does not locally transcode audio. The service determines the actual format and quality available for a selected copy.
+<p align="center">
+  <a href="https://github.com/Delliaf/ma-provider-lossless/actions/workflows/ci.yml"><img src="https://github.com/Delliaf/ma-provider-lossless/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="Apache-2.0 license"></a>
+  <img src="https://img.shields.io/badge/status-beta-orange" alt="Beta provider">
+  <img src="https://img.shields.io/badge/python-3.14%2B-blue" alt="Python 3.14 or newer">
+</p>
+
+An unofficial, standalone [Music Assistant](https://music-assistant.io) music provider for [Lossless.am](https://lossless.am). Search its Yandex Music and Zvuk catalogues, browse your saved music, and listen through your Music Assistant players.
+
+**Status:** beta. This repository is not yet listed in the Community Catalog, and no catalog submission has been sent. This is a music-source provider, not a Home Assistant integration or add-on.
+
+## Features
+
+- **Two-source search:** search both catalogues or choose one in provider settings. Tracks, albums, and artists keep their original source-qualified identities.
+- **Native library:** synchronize saved tracks, albums, artists, and playlists with Music Assistant.
+- **Discovery:** browse New, Popular, and available playlist collections without adding them to your saved library.
+- **Playback quality:** select the service's maximum, lossless, or MP3 quality mode. The service determines the format available for each track; this provider does not transcode audio itself.
+- **Artwork:** expose thumbnails directly in track lists as well as album metadata.
+- **Session management:** import your own session through the protected setup form; renew it automatically when a refresh cookie is available.
 
 
-## Setup and private session import
+Saved-library support is read-only: it does not add, remove, or edit your collections on the service.
+
+## Installation and setup
+
+### Before you start
+
+You need your own valid Lossless.am session and a Music Assistant build with external-provider and setup-flow support. Do not copy this provider into an unrelated stable server installation. See the [compatibility notes](docs/catalog-readiness.md).
+
+### Try it in a separate development server
+
+On Linux, install [uv](https://docs.astral.sh/uv/) and ffmpeg 8 or newer, then:
+
+```sh
+git clone https://github.com/Delliaf/ma-provider-lossless.git
+cd ma-provider-lossless
+uv sync --frozen
+./scripts/run.sh
+```
+
+Open `http://localhost:8095`, finish Music Assistant onboarding, and add **Lossless.am** under **Settings → Music sources**. The development server keeps its data in `.data/`; do not share that directory with an existing server. On a remote host, use a private SSH tunnel rather than exposing onboarding publicly.
+
+If your Music Assistant DEV image offers **Provider repository**, you can use `Delliaf/ma-provider-lossless@main` there instead. That option is specific to supporting DEV builds; it is not Community Catalog installation. See the [official provider guide](https://contributors.music-assistant.io/providers/building-a-provider/).
+
+### Connect your account
 
 The provider uses a session supplied by the account owner. It does not automate a login or include a password/API-key login flow. Never commit a HAR, session JSON, cookie, token, signed audio URL, or other account secret.
 
@@ -20,40 +59,43 @@ The provider uses a session supplied by the account owner. It does not automate 
 3. Convert the HAR locally to the minimal session JSON with the repository script, writing the result **outside the checkout**:
 
    ```sh
-   python scripts/import_lossless_har.py /private/owner.har --output /private/session-import.json
+   uv run --no-project --python 3.14 scripts/import_lossless_har.py /private/owner.har --output /private/session-import.json
    ```
 
 4. In Music Assistant's Lossless.am provider setup, paste the generated minimal JSON into the protected session field. An optional User-Agent can be configured separately.
 
-The importer works offline on the HAR you provide; it does not read a browser profile or contact Lossless.am. It does not print cookies or overwrite an existing output file. Supported session fields are `jwt_access`, optional `jwt_refresh`, and `has_session`; never share the HAR or generated JSON. Without a refresh cookie, an expired access session must be replaced by the owner.
+The importer needs Python 3.14 and works offline on the HAR you provide; it does not read a browser profile or contact Lossless.am. It does not print cookies or overwrite an existing output file. Keep both files outside this checkout and never attach them to an issue. See the [setup guide](docs/setup.md) for capture requirements, renewal, and troubleshooting.
 
-Source selection is implemented through the service's account-level search preference. While searching a selected source the provider temporarily changes that preference and restores it before returning; this can briefly be visible on the account's website. The in-process operations are coordinated, but other browsers or servers are outside that coordination. The New and Popular collections reflect the account's current service source, not a guaranteed combination of sources.
+## Source selection and limitations
 
-## Development and checks
+- Source-specific search temporarily changes the service's account-wide search preference, then restores it. Operations inside this provider are coordinated; another browser or server using the same account is not part of that lock.
+- New and Popular reflect the account's current service source, not a guaranteed combination of both catalogues. Additional sections are supported only when they use an understood response format.
+- Without a refresh cookie, an expired access session must be replaced manually. Changing the session's User-Agent requires importing a compatible bundle.
+- Availability, quality, and seek support depend on the exact service response and stream format. Matching titles from different sources are not treated as the same item.
 
-Use the pinned Music Assistant server revision and Linux runtime used by the template. Do not run these checks with a live account session:
+## Development
+
+The project follows the [official community provider template](https://github.com/music-assistant/community-provider-template). The exact Music Assistant revision is pinned in `pyproject.toml` and `uv.lock`.
 
 ```sh
 uv sync --frozen
-uv run ruff check .
+uv run ruff check --no-fix .
 uv run ruff format --check .
 uv run mypy
 uv run codespell
 uv run pytest
 ```
 
-Tests use fixtures and local test servers; they must not require private session data. The GitHub workflow runs dependency synchronization, static checks, the complete test suite, and the catalog's reusable folder check. Workflow configuration is not evidence that CI or catalog admission has run or passed.
+Tests use synthetic fixtures and local HTTP servers; no account secrets are required. CI runs the same suite and the catalog's own manifest/dependency/load checker in the selected server images. See [Contributing](CONTRIBUTING.md) and [compatibility and catalog checks](docs/catalog-readiness.md).
 
-## Readiness and release drafts
+## Support
 
-The standalone candidate passed 260 tests (1 skipped), with 3 subtests passed, in the pinned Linux runtime. Ruff, mypy, codespell, lock consistency, and the official folder checker passed. This does not substitute for testing the selected catalog channel or a GitHub Actions run.
+- [Report a bug](https://github.com/Delliaf/ma-provider-lossless/issues/new?template=bug_report.yml)
+- [Request a feature](https://github.com/Delliaf/ma-provider-lossless/issues/new?template=feature_request.yml)
+- [Report a security issue privately](SECURITY.md)
 
-See [catalog readiness](docs/catalog-readiness.md), [0.3.1 release notes draft](docs/releases/0.3.1.md), and the [submission draft](docs/submission-draft.md). No release or catalog submission has been created.
-
-## Safety boundaries
-
-The provider is intended to access the account owner's authorized session. It does not attempt to bypass account access, subscription, region, stream limits, or copy protection; it does not archive service audio; and it must not expose service audio addresses outside Music Assistant. Use only a session you are authorized to use and follow applicable service terms. This repository does not make a legal determination about the service or the user's rights.
+Include the Music Assistant version, selected source mode, and a minimal reproduction. Redact logs; never share session JSON, HAR files, cookies, or signed audio URLs.
 
 ## License
 
-See [LICENSE](LICENSE).
+[Apache-2.0](LICENSE). Based on the Music Assistant community provider template. This project is not affiliated with or endorsed by Lossless.am, Yandex Music, Zvuk, or Music Assistant.

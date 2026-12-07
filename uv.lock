@@ -667,7 +667,7 @@ wheels = [
 ]
 
 [[package]]
-name = "subscription-music-dev"
+name = "ma-provider-lossless"
 version = "0.3.1"
 source = { virtual = "." }
 

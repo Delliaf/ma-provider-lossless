@@ -1,15 +1,15 @@
-# Provider catalog readiness (local draft)
+# Compatibility and catalog checks
 
 **Candidate:** Lossless.am Music Assistant provider, version `0.3.1`  
 **Provider domain:** `subscription_music_dev` (intentionally unchanged)  
 **Repository:** `Delliaf/ma-provider-lossless`  
-**Status:** local preparation only; no publication, release, catalog submission, or maintainer decision is represented here.
+**Status:** standalone beta provider. Repository publication is separate from releasing a version or submitting it to the Community Catalog; no submission or admission is represented here.
 
 ## What is prepared
 
 - Standalone provider layout with one folder named for the manifest domain.
 - Provider documentation, manifest documentation URL, icon, version metadata, and a release-note draft.
-- A CI workflow for frozen dependency installation, lint, formatting, types, tests, and the Community Catalog reusable folder check.
+- A CI workflow for locked dependency installation, lint, formatting, types, tests, and the Community Catalog reusable folder check on nightly and beta.
 - A submission text draft that is not sent.
 
 ## Verified local candidate
@@ -20,14 +20,22 @@
 
 ## Remaining gates
 
-- Channel-specific import/load validation still needs the actual selected channel image. The pinned-runtime folder check is not proof of beta-channel compatibility, and a checked-in workflow is not a successful GitHub Actions run.
-- No public Git remote, published semantic release, or GitHub release archive has been created or verified. The version in project metadata is not itself a published release.
+- Channel-specific import/load results are reported by the [CI workflow](https://github.com/Delliaf/ma-provider-lossless/actions/workflows/ci.yml). The pinned-runtime folder check alone is not proof of channel compatibility. Stable server support is not assumed.
+- No semantic release has been published. The version in project metadata is not itself a GitHub release.
 - Domain availability must be checked against the live Community Catalog registry/reserved-domain data at submission time.
 - Catalog maintainers have not reviewed or admitted this provider.
 
 ## Release and submission stop gates
 
-Before any external action, an authorized publisher should rerun the current official requirements and folder checker, verify the release archive and the domain's availability, complete required review, and obtain explicit publication authorization. Do not treat this draft as approval to push, tag, release, open an issue, or change a live Music Assistant server.
+Before a release or submission, rerun the current official requirements and folder checker, verify the release archive and domain availability, and obtain explicit approval for that action. Repository publication does not authorize creating a tag, release, catalog issue, or changing a live Music Assistant server.
+
+## Layout and reference providers
+
+The provider follows the [official template](https://github.com/music-assistant/community-provider-template): one domain-named provider folder, English manifest/setup texts, a drawing-only SVG icon, an open-source license, a pinned Linux development runtime, and independent tests. `provides` declares artist/album/track/playlist discovery capabilities; the Python provider declares actual runtime features.
+
+Presentation, support links, and manifest structure were also compared with [hearthis.at](https://github.com/HearthisAt/hearthis-musicassistant), [Fabel](https://github.com/pissten/music-assistant-fabel), and the [QQ Music manifest](https://github.com/music-assistant/unmaintained-providers/blob/main/providers/qqmusic/manifest.json). These are examples, not a substitute for the current catalog requirements.
+
+The historical domain `subscription_music_dev` is intentionally retained to preserve existing configurations and library mappings. It is an internal identifier, not the public provider name or project package name.
 
 ## References
 

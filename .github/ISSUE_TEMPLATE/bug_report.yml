@@ -1,0 +1,38 @@
+name: Bug report
+description: Report a reproducible provider problem.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: "Do not include HAR files, session JSON, cookies, tokens, or signed audio URLs. Use private security reporting for vulnerabilities."
+  - type: input
+    id: version
+    attributes:
+      label: Music Assistant and provider versions
+      placeholder: "Music Assistant version, provider version or commit"
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: Search source mode
+      options:
+        - Both sources
+        - Yandex Music only
+        - Zvuk only
+        - Not applicable
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Include expected and actual behavior and the affected view or player.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Redacted logs
+      description: Remove all credentials and service audio addresses before pasting.
+      render: text

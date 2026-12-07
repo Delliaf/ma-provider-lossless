@@ -1,5 +1,5 @@
 [project]
-name = "subscription-music-dev"
+name = "ma-provider-lossless"
 version = "0.3.1"
 description = "Lossless.am music provider for Music Assistant"
 license = "Apache-2.0"
