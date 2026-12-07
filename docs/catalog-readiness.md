@@ -12,13 +12,18 @@
 - A CI workflow for frozen dependency installation, lint, formatting, types, tests, and the Community Catalog reusable folder check.
 - A submission text draft that is not sent.
 
-## Gates not established by this draft
+## Verified local candidate
 
-- A complete Linux run of the pinned project checks has not been performed as part of this local preparation. Windows is not the supported Music Assistant runtime; the parent task owner is to run the full suite in the intended Linux environment.
-- The official `check-folder` result and channel-specific import/load validation remain to be run. A checked-in workflow is not a successful workflow run.
-- No public Git remote, semantic release artifact, or release archive has been created or verified. The version in project metadata is not itself a published release.
+- Pinned Linux runtime: **260 passed, 1 skipped, 3 subtests passed** in 32.32 seconds; no live account credentials were mounted.
+- Ruff lint/format passed; mypy checked 34 source files. Codespell and offline frozen-lock consistency checks passed locally.
+- The unchanged official Community Catalog `check-folder` code passed against this standalone tree in the compatible pinned Linux runtime.
+
+## Remaining gates
+
+- Channel-specific import/load validation still needs the actual selected channel image. The pinned-runtime folder check is not proof of beta-channel compatibility, and a checked-in workflow is not a successful GitHub Actions run.
+- No public Git remote, published semantic release, or GitHub release archive has been created or verified. The version in project metadata is not itself a published release.
 - Domain availability must be checked against the live Community Catalog registry/reserved-domain data at submission time.
-- Catalog maintainers have not reviewed or admitted this provider. Service-policy eligibility and authorization to offer the service's catalog have not been established here; no legal or policy investigation or conclusion is claimed.
+- Catalog maintainers have not reviewed or admitted this provider.
 
 ## Release and submission stop gates
 

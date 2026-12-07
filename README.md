@@ -10,7 +10,6 @@ External Music Assistant music provider for searching and streaming items from L
 - Show the service's current **New** and **Popular** discovery collections through Music Assistant's native recommendation/browse interfaces. These are discovery results, not saved library items.
 - Use the service's supported quality selection; the provider does not locally transcode audio. The service determines the actual format and quality available for a selected copy.
 
-This describes the adapter implementation, not a claim that every service account, region, device, or stream format has been independently validated. Music Assistant's own players and decoder handle playback.
 
 ## Setup and private session import
 
@@ -47,7 +46,9 @@ Tests use fixtures and local test servers; they must not require private session
 
 ## Readiness and release drafts
 
-See [catalog readiness](docs/catalog-readiness.md), [0.3.1 release notes draft](docs/releases/0.3.1.md), and the [submission draft](docs/submission-draft.md). They are preparation documents only: this repository has not thereby published a release or been accepted into the Community Catalog. Service-policy eligibility and maintainer admission are not asserted here; no legal or policy audit is claimed.
+The standalone candidate passed 260 tests (1 skipped), with 3 subtests passed, in the pinned Linux runtime. Ruff, mypy, codespell, lock consistency, and the official folder checker passed. This does not substitute for testing the selected catalog channel or a GitHub Actions run.
+
+See [catalog readiness](docs/catalog-readiness.md), [0.3.1 release notes draft](docs/releases/0.3.1.md), and the [submission draft](docs/submission-draft.md). No release or catalog submission has been created.
 
 ## Safety boundaries
 

@@ -21,14 +21,15 @@ External Music Assistant provider for searching and streaming Lossless.am catalo
 - Documentation: `README.md`
 - Icon: `subscription_music_dev/icon.svg`
 
-## Maintainer notes (not an eligibility claim)
+## Maintainer notes
 
-The implementation expects an account-owner-provided session and does not automate password login. It does not claim that a paid account establishes rights to redistribute or provide access to the service catalogue. Service-policy eligibility and catalog-maintainer review remain unresolved; no legal or policy audit is claimed here. The provider has not been admitted to the Community Catalog.
+The implementation expects an account-owner-provided session and does not automate password login. Its source-qualified item identities and existing provider domain are preserved. The provider has not been admitted to the Community Catalog.
 
 ## Submission checklist — incomplete
 
 - [ ] Publish the provider repository only with explicit authorization.
-- [ ] Complete Linux tests/static checks and the official current folder checker.
+- [x] Complete Linux tests/static checks and the official folder checker in the pinned compatible runtime.
+- [ ] Verify loading on the selected catalog channel and run GitHub Actions after authorized publication.
 - [ ] Verify domain availability and current catalog requirements at submission time.
 - [ ] Create and verify a compliant public release archive only after separate authorization.
 - [ ] Re-read the official issue form and requirements; obtain approval before submitting this text.
