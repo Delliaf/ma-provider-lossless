@@ -1,7 +1,7 @@
 {
   "type": "music",
   "domain": "subscription_music_dev",
-  "stage": "beta",
+  "stage": "alpha",
   "name": "Lossless.am",
   "description": "Search and stream Lossless.am catalogue items. Import your own session securely during provider setup; search-source selection can temporarily change the account-wide website preference.",
   "documentation": "https://github.com/Delliaf/ma-provider-lossless/blob/main/README.md",

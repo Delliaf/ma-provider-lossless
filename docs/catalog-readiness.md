@@ -1,16 +1,16 @@
 # Compatibility and catalog checks
 
-**Candidate:** Lossless.am Music Assistant provider, version `0.3.1`  
-**Provider domain:** `subscription_music_dev` (intentionally unchanged)  
-**Repository:** `Delliaf/ma-provider-lossless`  
-**Status:** standalone beta provider. Repository publication is separate from releasing a version or submitting it to the Community Catalog; no submission or admission is represented here.
+- **Version:** Lossless.am Music Assistant provider `0.3.1`
+- **Provider domain:** `subscription_music_dev` (intentionally unchanged)
+- **Repository:** `Delliaf/ma-provider-lossless`
+- **Status:** standalone alpha provider. The provider stage describes maturity, not a Music Assistant server channel. No catalog submission or admission is represented here.
 
 ## What is prepared
 
 - Standalone provider layout with one folder named for the manifest domain.
-- Provider documentation, manifest documentation URL, icon, version metadata, and a release-note draft.
+- Provider documentation, manifest documentation URL, icon, version metadata, and release notes.
 - A CI workflow for locked dependency installation, lint, formatting, types, tests, and the Community Catalog reusable folder check on nightly and beta.
-- A submission text draft that is not sent.
+- Catalog submission is a separate manual action; CI and releases do not submit an application.
 
 ## Verified local candidate
 
@@ -22,7 +22,7 @@
 ## Remaining gates
 
 - Channel-specific import/load results are reported by the [CI workflow](https://github.com/Delliaf/ma-provider-lossless/actions/workflows/ci.yml). The pinned-runtime folder check alone is not proof of channel compatibility. Stable server support is not assumed.
-- No semantic release has been published. The version in project metadata is not itself a GitHub release.
+- Catalog admission requires a published semantic-version GitHub release. Check the [releases](https://github.com/Delliaf/ma-provider-lossless/releases) for available artifacts; project metadata alone is not a release.
 - Domain availability must be checked against the live Community Catalog registry/reserved-domain data at submission time.
 - Catalog maintainers have not reviewed or admitted this provider.
 

@@ -9,13 +9,13 @@
 <p align="center">
   <a href="https://github.com/Delliaf/ma-provider-lossless/actions/workflows/ci.yml"><img src="https://github.com/Delliaf/ma-provider-lossless/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="Apache-2.0 license"></a>
-  <img src="https://img.shields.io/badge/status-beta-orange" alt="Beta provider">
+  <img src="https://img.shields.io/badge/status-alpha-orange" alt="Alpha provider">
   <img src="https://img.shields.io/badge/python-3.14%2B-blue" alt="Python 3.14 or newer">
 </p>
 
 An unofficial, standalone [Music Assistant](https://music-assistant.io) music provider for [Lossless.am](https://lossless.am). Search its Yandex Music and Zvuk catalogues, browse your saved music, and listen through your Music Assistant players.
 
-**Status:** beta. This repository is not yet listed in the Community Catalog, and no catalog submission has been sent. This is a music-source provider, not a Home Assistant integration or add-on.
+**Status:** alpha. This provider is experimental and its service API may change. It is not yet listed in the Community Catalog, and no catalog submission has been sent. This is a music-source provider, not a Home Assistant integration or add-on.
 
 ## Features
 
