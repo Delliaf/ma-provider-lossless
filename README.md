@@ -71,6 +71,7 @@ The importer needs Python 3.14 and works offline on the HAR you provide; it does
 - Source-specific search temporarily changes the service's account-wide search preference, then restores it. Operations inside this provider are coordinated; another browser or server using the same account is not part of that lock.
 - New and Popular reflect the account's current service source, not a guaranteed combination of both catalogues. Additional sections are supported only when they use an understood response format.
 - Without a refresh cookie, an expired access session must be replaced manually. Changing the session's User-Agent requires importing a compatible bundle.
+- Catalogue-playlist pagination is not implemented. Responses advertising partial or paged data are rejected rather than presented as a complete playlist.
 - Availability, quality, and seek support depend on the exact service response and stream format. Matching titles from different sources are not treated as the same item.
 
 ## Development

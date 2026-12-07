@@ -91,6 +91,56 @@ async def test_playlist_positions_preserve_repeated_tracks_and_source() -> None:
         await p.get_playlist_tracks(encode_key("main", "0009"))
 
 
+@pytest.mark.parametrize("source", ["main", "alt2"])
+@pytest.mark.parametrize(
+    ("marker", "value"),
+    [
+        ("has_more", True),
+        ("next_cursor", "fixture-next"),
+        ("next_page", 2),
+        ("incomplete", True),
+        ("pagination", {"next": "fixture-next"}),
+        ("limit", 50),
+    ],
+)
+async def test_catalog_playlist_rejects_an_advertised_partial_snapshot(
+    source: str, marker: str, value: object
+) -> None:
+    """Never turn the first page of a catalogue playlist into a complete MA playlist."""
+    p = provider()
+    payload: dict[str, Any] = {
+        "playlist": {"id": "0009", "source": source, "title": "Fixture"},
+        "tracks": [row(source), row(source)],
+    }
+    p._client.get_catalog_playlist = AsyncMock(return_value=payload)
+    key = encode_key(source, "0009")
+    assert len(await p.get_playlist_tracks(key)) == 2
+    payload[marker] = value
+    with pytest.raises(ResourceTemporarilyUnavailable, match="metadata"):
+        await p.get_playlist_tracks(key)
+
+
+@pytest.mark.parametrize("source", ["main", "alt2"])
+async def test_catalog_playlist_accepts_explicitly_complete_repeated_tracks(source: str) -> None:
+    """False completeness markers and repeated tracks remain valid without detail calls."""
+    p = provider()
+    p._client.get_catalog_playlist = AsyncMock(
+        return_value={
+            "playlist": {"id": "0009", "source": source, "title": "Fixture"},
+            "tracks": [row(source), row(source)],
+            "incomplete": False,
+            "has_more": False,
+            "next_cursor": None,
+            "pagination": {},
+        }
+    )
+    tracks = await p.get_playlist_tracks(encode_key(source, "0009"))
+    assert [x.position for x in tracks] == [1, 2]
+    assert tracks[0].item_id == tracks[1].item_id
+    assert decode_key(tracks[0].item_id).source == source
+    p._client.get_track.assert_not_awaited()
+
+
 async def test_bad_library_is_not_a_successful_empty_snapshot() -> None:
     """A malformed or failed category is raised before a generator yields any items."""
     p = provider()

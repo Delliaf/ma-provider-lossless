@@ -68,6 +68,22 @@ def unwrap_saved(payload: object, field: str) -> list[dict[str, Any]]:
     return result
 
 
+def parse_catalog_playlist_tracks(payload: object) -> list[dict[str, Any]]:
+    """
+    Validate an unpaged catalogue playlist before returning any ordered track rows.
+
+    :param payload: Complete catalogue playlist response envelope.
+    :raises LibraryError: If rows are malformed or completeness is not established.
+    """
+    envelope = _envelope(payload)
+    if not _is_complete(envelope):
+        raise LibraryError("Incomplete catalogue playlist response")
+    rows = envelope.get("tracks")
+    if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
+        raise LibraryError("Invalid catalogue playlist track list")
+    return deepcopy(rows)
+
+
 def parse_owned_playlists(payload: object, field: str = "user_playlists") -> list[dict[str, Any]]:
     """
     Validate owned-playlist descriptors and remove personal author identity.

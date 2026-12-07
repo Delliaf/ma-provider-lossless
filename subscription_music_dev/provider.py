@@ -53,7 +53,12 @@ from music_assistant.models.music_provider import MusicProvider
 from .auth_session import AuthSession
 from .client import LosslessClient, LosslessError, NativeQuality
 from .credentials import Credentials, load_credentials, parse_session_bundle
-from .library import LibraryError, parse_owned_playlists, unwrap_saved
+from .library import (
+    LibraryError,
+    parse_catalog_playlist_tracks,
+    parse_owned_playlists,
+    unwrap_saved,
+)
 from .lossless_catalog import (
     CatalogAlbum,
     CatalogArtist,
@@ -488,10 +493,7 @@ class LosslessMusicProvider(MusicProvider):
                 if key.source == _ACCOUNT_SOURCE:
                     rows = unwrap_saved(payload, "tracks")
                 else:
-                    raw_rows = payload.get("tracks")
-                    if payload.get("error") or not isinstance(raw_rows, list):
-                        raise LibraryError("Invalid Lossless.am playlist track list")
-                    rows = raw_rows
+                    rows = parse_catalog_playlist_tracks(payload)
             tracks = []
             for position, row in enumerate(rows, 1):
                 track = self._track(parse_tracks({"tracks": [row]})[0])
