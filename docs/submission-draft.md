@@ -1,6 +1,6 @@
 # Community Catalog submission — unsent draft
 
-This is a local text draft only. It has not been submitted, and it does not assert catalog eligibility or acceptance.
+This is an unsent text draft. It does not assert catalog eligibility or acceptance.
 
 ## Proposed title
 
@@ -12,7 +12,7 @@ External Music Assistant provider for searching and streaming Lossless.am catalo
 
 ## Proposed repository
 
-`https://github.com/Delliaf/ma-provider-lossless` — use only after the repository is intentionally published and its contents, license, and release are verified.
+`https://github.com/Delliaf/ma-provider-lossless` — the source repository is public; no release has been published.
 
 ## Candidate metadata
 
@@ -27,7 +27,7 @@ The implementation expects an account-owner-provided session and does not automa
 
 ## Submission checklist — incomplete
 
-- [ ] Publish the provider repository only with explicit authorization.
+- [x] Publish the provider repository with explicit authorization.
 - [x] Complete Linux tests/static checks and the official folder checker in the pinned compatible runtime.
 - [ ] Verify loading on the selected catalog channel and run GitHub Actions after authorized publication.
 - [ ] Verify domain availability and current catalog requirements at submission time.
