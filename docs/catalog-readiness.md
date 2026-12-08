@@ -12,13 +12,19 @@
 - A CI workflow for locked dependency installation, lint, formatting, types, tests, and the Community Catalog reusable folder check on nightly and beta.
 - Catalog submission is a separate manual action; CI and releases do not submit an application.
 
-## Verified local candidate
+## Verified released baseline (v0.3.1)
 
 - Pinned Linux runtime: **284 passed, 1 skipped, 3 subtests passed** in 31.29 seconds; no live account credentials were mounted.
 - Ruff lint/format passed; mypy checked 34 source files. Codespell and offline frozen-lock consistency checks passed locally.
 - The unchanged official Community Catalog `check-folder` code passed against this standalone tree in the compatible pinned Linux runtime.
 - The pre-publication review's cache-invalidation race was reproduced by eight failing regression cases, then fixed with generation-separated cache fills. Ten added cases cover late results, overlapping refreshes, cancellation, and draining. The earlier wording implying cross-source best-copy selection was removed from the README; search preserves source identity and service ordering instead.
 - A second API review found that catalogue-playlist completeness markers were not checked. Twelve regression cases reproduced silent truncation for both sources; all fourteen new negative/positive cases pass with the shared completeness validator. Paged responses are rejected until pagination is implemented. No additional HTTP/authentication defect was substantiated by that static review; the full Linux suite provides the executable validation.
+
+## Account-setup development
+
+The account-setup changes add email/password exchange, direct manual-token entry, and retention of an existing session alongside JSON import. Validation covers synthetic local HTTP responses and Music Assistant's real setup/encryption engine. Successful login against an actual account remains a separate acceptance check; the website's login request is not an official third-party API contract. Automated Telegram authorization is not implemented: an authenticated page capture is sufficient for session import but does not establish a callback/token-transfer protocol.
+
+See the current pull request and CI results for validation of these changes rather than applying the released baseline's test counts to a newer tree.
 
 ## Remaining gates
 

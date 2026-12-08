@@ -22,6 +22,7 @@ from subscription_music_dev.provider import (
     CONF_SESSION_JSON,
     CONF_USER_AGENT,
 )
+from subscription_music_dev.setup_flow import CONF_AUTH_METHOD
 from tests import DOMAIN
 
 _ACCESS = "ui-fixture.access.signature"
@@ -82,6 +83,13 @@ async def test_real_setup_flow_encrypts_and_reconfigures_without_secret_prefill(
 
     first = await mass.config.setup_provider(DOMAIN)
     assert first.type == FlowStepType.FORM
+    selector = await mass.config.get_setup_flow(first.flow_id)
+    method = next(entry for entry in selector.entries if entry.key == CONF_AUTH_METHOD)
+    assert {option.value for option in method.options} == {"password", "tokens", "session_json"}
+    selected = await mass.config.submit_setup_flow(
+        first.flow_id, {CONF_AUTH_METHOD: "session_json"}
+    )
+    assert selected.type == FlowStepType.FORM
     first_form = await mass.config.get_setup_flow(first.flow_id)
     secret = next(entry for entry in first_form.entries if entry.key == CONF_SESSION_JSON)
     assert secret.type == ConfigEntryType.SECURE_STRING
@@ -132,6 +140,7 @@ async def test_real_setup_flow_encrypts_and_reconfigures_without_secret_prefill(
     # the encrypted credential and the existing per-instance native device identity.
     reconfigure = await mass.config.reconfigure_provider(instance_id)
     assert reconfigure.type == FlowStepType.FORM
+    await mass.config.submit_setup_flow(reconfigure.flow_id, {CONF_AUTH_METHOD: "session_json"})
     reconfigure_form = await mass.config.get_setup_flow(reconfigure.flow_id)
     reconfigure_secret = next(
         entry for entry in reconfigure_form.entries if entry.key == CONF_SESSION_JSON
@@ -150,6 +159,9 @@ async def test_real_setup_flow_encrypts_and_reconfigures_without_secret_prefill(
 
     # A rejected replacement must not persist; a subsequent valid submission does.
     replacement_flow = await mass.config.reconfigure_provider(instance_id)
+    await mass.config.submit_setup_flow(
+        replacement_flow.flow_id, {CONF_AUTH_METHOD: "session_json"}
+    )
     rejected = await mass.config.submit_setup_flow(
         replacement_flow.flow_id,
         {CONF_SESSION_JSON: '{"log":{"entries":["replacement-har-fixture"]}}'},

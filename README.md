@@ -24,7 +24,7 @@ An unofficial, standalone [Music Assistant](https://music-assistant.io) music pr
 - **Discovery:** browse New, Popular, and available playlist collections without adding them to your saved library.
 - **Playback quality:** select the service's maximum, lossless, or MP3 quality mode. The service determines the format available for each track; this provider does not transcode audio itself.
 - **Artwork:** expose thumbnails directly in track lists as well as album metadata.
-- **Session management:** import your own session through the protected setup form; renew it automatically when a refresh cookie is available.
+- **Account connection:** sign in with email/password, enter session tokens manually, or import your own session JSON. Renew the session automatically when a refresh cookie is available.
 
 
 Saved-library support is read-only: it does not add, remove, or edit your collections on the service.
@@ -33,7 +33,7 @@ Saved-library support is read-only: it does not add, remove, or edit your collec
 
 ### Before you start
 
-You need your own valid Lossless.am session and a Music Assistant build with external-provider and setup-flow support. Do not copy this provider into an unrelated stable server installation. See the [compatibility notes](docs/catalog-readiness.md).
+You need your own valid Lossless.am account and a Music Assistant build with external-provider and setup-flow support. Do not copy this provider into an unrelated stable server installation. See the [compatibility notes](docs/catalog-readiness.md).
 
 ### Try it in a separate development server
 
@@ -52,7 +52,15 @@ If your Music Assistant DEV image offers **Provider repository**, you can use `D
 
 ### Connect your account
 
-The provider uses a session supplied by the account owner. It does not automate a login or include a password/API-key login flow. Never commit a HAR, session JSON, cookie, token, signed audio URL, or other account secret.
+Choose a connection method in the provider's setup wizard:
+
+- **Sign in with email and password:** connects directly to Lossless.am using the website's current login endpoint. Only the resulting session is stored; the password and email are not saved. This is an experimental alpha integration, not an official service API contract. Use HTTPS or a trusted protected connection to your Music Assistant server.
+- **Enter session tokens manually:** paste `jwt_access`, optionally `jwt_refresh`, and the exact User-Agent of the browser that created that session. Without a refresh token, renewal is unavailable.
+- **Import session JSON:** use the offline HAR importer below. Existing configurations can keep their current session without re-entering secrets.
+
+**Telegram:** automated Telegram authorization is not implemented. Sign in through Telegram on the service's website, then use manual tokens or session JSON. Merely opening the website cannot transfer its HttpOnly cookies to Music Assistant.
+
+Never commit a HAR, session JSON, cookie, token, signed audio URL, or other account secret. To import an existing session:
 
 1. Sign in to your own account at [Lossless.am](https://lossless.am/auth).
 2. If you need to capture your own session, save a HAR locally. HAR files contain credentials and must remain private.
@@ -62,7 +70,7 @@ The provider uses a session supplied by the account owner. It does not automate 
    uv run --no-project --python 3.14 scripts/import_lossless_har.py /private/owner.har --output /private/session-import.json
    ```
 
-4. In Music Assistant's Lossless.am provider setup, paste the generated minimal JSON into the protected session field. An optional User-Agent can be configured separately.
+4. In Music Assistant's Lossless.am provider setup, choose **Import session JSON** and paste the generated minimal JSON into the protected session field. An optional User-Agent can be configured separately.
 
 The importer needs Python 3.14 and works offline on the HAR you provide; it does not read a browser profile or contact Lossless.am. It does not print cookies or overwrite an existing output file. Keep both files outside this checkout and never attach them to an issue. See the [setup guide](docs/setup.md) for capture requirements, renewal, and troubleshooting.
 
