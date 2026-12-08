@@ -1,11 +1,18 @@
 {
   "manifest": {
     "name": "Lossless.am",
-    "description": "Search and stream Lossless.am catalogue items. Import your own session securely during provider setup; search-source selection can temporarily change the account-wide website preference."
+    "description": "Search and stream Lossless.am catalogue items. Sign in with email/password or import your own session securely; search-source selection can temporarily change the account-wide website preference."
   },
   "errors": {
     "lossless_session_required": "Paste a session JSON to connect or to replace its User-Agent.",
     "lossless_session_invalid": "Enter only a minimal session JSON with an access cookie and a valid User-Agent in the bundle or override field. Do not paste an HAR file.",
-    "lossless_session_rejected": "The session could not be activated. Check that it is still valid and try again."
+    "lossless_session_rejected": "The session could not be activated. Check that it is still valid and try again.",
+    "lossless_auth_method_invalid": "Choose one of the available connection methods.",
+    "lossless_tokens_invalid": "Enter a valid access cookie, optional matching refresh cookie, and the exact session User-Agent.",
+    "lossless_login_invalid_input": "Enter a valid email address and password.",
+    "lossless_login_rejected": "Lossless.am rejected the login. Check your credentials and any required account confirmation on its website.",
+    "lossless_login_throttled": "Lossless.am asked to wait. Try again after the service cooldown; do not repeatedly submit the form.",
+    "lossless_login_unavailable": "Lossless.am could not be reached or is temporarily unavailable. Your previous session was not replaced.",
+    "lossless_login_incomplete": "The login response did not contain a complete usable session. Sign in on the website and use manual tokens or session JSON instead."
   }
 }

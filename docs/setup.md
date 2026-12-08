@@ -2,7 +2,37 @@
 
 ## Requirements
 
-Use your own valid Lossless.am account session and a Music Assistant build that supports external providers and setup flows. This repository is not yet a Community Catalog entry. See the [README](../README.md) for running a separate development server.
+Use your own valid Lossless.am account and a Music Assistant build that supports external providers and setup flows. This repository is not yet a Community Catalog entry. See the [README](../README.md) for running a separate development server.
+
+## Choose a connection method
+
+Add **Lossless.am** under **Settings → Music sources**. The first step offers:
+
+### Email and password
+
+Choose **Sign in with email and password**, then enter the email and password configured on your Lossless.am account. The provider sends one login request directly to the service, obtains a complete session-cookie pair, and activates the provider using that session. Email and password are not persisted in provider settings. The login request does not follow redirects, and a rejected or incomplete response cannot replace a working session. Rate-limit responses introduce a cooldown rather than automatic retries.
+
+This alpha implementation follows the first-party website's current login request; it is not an official third-party authentication API. A successful live account login must be checked in your environment. Use HTTPS or a trusted protected channel when entering a password into Music Assistant. Do not send passwords in chat or issue reports.
+
+### Manual session tokens
+
+Choose **Enter session tokens manually** and enter:
+
+- **Access token:** the `jwt_access` cookie value, without `Bearer` or `jwt_access=`.
+- **Refresh token:** the `jwt_refresh` cookie from the same session; optional, but needed for renewal.
+- **Session User-Agent:** the exact browser User-Agent belonging to these cookies.
+
+The provider validates these fields and stores one session bundle in Music Assistant's encrypted setup data. It does not expose tokens as ordinary configurable options. Never mix cookies from different sessions.
+
+### Telegram accounts
+
+Automatic Telegram authorization is not available in this version. Opening the service login page does not transfer its cookies to Music Assistant. Sign in through Telegram at [Lossless.am](https://lossless.am/auth), then use manual tokens or the local HAR-to-JSON import below. This is explicitly a manual session transfer, not an OAuth callback flow.
+
+For investigating a login protocol, the capture must start **before** login with **Network → Preserve log** enabled and include the redirect/popup chain and session-issuing response. An authenticated page-only HAR is sufficient for session import but does not describe the login protocol. Do not publish either type of capture.
+
+### Existing configurations
+
+During reconfiguration, **Keep the existing session** is the default. It preserves the saved session and native device identity without displaying credentials or making another password-login request. A replacement is saved only after activation succeeds.
 
 ## Capture a private HAR
 
@@ -23,7 +53,7 @@ uv run --no-project --python 3.14 scripts/import_lossless_har.py /private/owner.
 
 Replace both paths with your own private locations outside this checkout. The importer requires Python 3.14; `--no-project` avoids installing the full Music Assistant development environment for this operation. It refuses to overwrite an existing output file and does not print cookies.
 
-Open the resulting JSON locally. In Music Assistant, add **Lossless.am** under **Settings → Music sources** and paste the JSON into the protected session field. The optional User-Agent override must match the session you imported.
+Open the resulting JSON locally. In Music Assistant, add **Lossless.am** under **Settings → Music sources**, choose **Import session JSON**, and paste the JSON into the protected session field. The optional User-Agent override must match the session you imported.
 
 The bundle contains only the required session fields and browser identity. It is still a credential, not a harmless diagnostic file. Keep the HAR and bundle private and remove copies you no longer need.
 

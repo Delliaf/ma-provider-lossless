@@ -1,6 +1,6 @@
 {
   "manifest": {
     "name": "Lossless.am",
-    "description": "Zoek en stream items uit de Lossless.am-catalogus. Importeer je eigen sessie veilig tijdens de providerconfiguratie; de zoekbronkeuze kan tijdelijk de accountbrede voorkeur op de website wijzigen."
+    "description": "Zoek en stream items uit de Lossless.am-catalogus. Meld je aan met e-mail en wachtwoord of importeer je eigen sessie veilig; de zoekbronkeuze kan tijdelijk de accountbrede voorkeur op de website wijzigen."
   }
 }

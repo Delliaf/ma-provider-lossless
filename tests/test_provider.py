@@ -14,5 +14,5 @@ async def test_provider_loads(mass: MusicAssistant) -> None:
 async def test_source_requires_explicit_setup(mass: MusicAssistant) -> None:
     """A sessionless instance is not silently created or replaced by test tones."""
     step = await mass.config.setup_provider(DOMAIN)
-    assert step.step_id == "user"
+    assert step.step_id == "auth_method"
     assert step.result is None

@@ -185,12 +185,15 @@ async def test_setup_allocates_distinct_private_device_ids() -> None:
     for _ in range(2):
         session = Mock(context=SimpleNamespace(kind="setup", setup_data={}))
         session.form = AsyncMock(
-            return_value={
-                CONF_SESSION_JSON: json.dumps(
-                    {"jwt_access": "fixture.access.signature", "user_agent": "Fixture"}
-                ),
-                CONF_DEVICE_ID: str(_DEVICE_ID),
-            }
+            side_effect=[
+                {setup_flow.CONF_AUTH_METHOD: "session_json"},
+                {
+                    CONF_SESSION_JSON: json.dumps(
+                        {"jwt_access": "fixture.access.signature", "user_agent": "Fixture"}
+                    ),
+                    CONF_DEVICE_ID: str(_DEVICE_ID),
+                },
+            ],
         )
         session.finish = AsyncMock()
         await setup_flow.run_setup(session)
@@ -208,7 +211,7 @@ async def test_reconfigure_keeps_existing_or_legacy_identity(saved: str | None) 
     """Do not allocate a new device on reconfiguration, including legacy configs."""
     previous = {**_SETUP_FILES, **({CONF_DEVICE_ID: saved} if saved is not None else {})}
     session = Mock(context=SimpleNamespace(kind="reconfigure", setup_data=previous))
-    session.form = AsyncMock(return_value={CONF_SESSION_JSON: ""})
+    session.form = AsyncMock(return_value={setup_flow.CONF_AUTH_METHOD: "keep"})
     session.finish = AsyncMock()
     await setup_flow.run_setup(session)
     session.finish.assert_awaited_once_with(previous)

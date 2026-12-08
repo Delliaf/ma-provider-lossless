@@ -23,7 +23,7 @@ from subscription_music_dev.provider import (
     CONF_SESSION_JSON,
     CONF_USER_AGENT,
 )
-from subscription_music_dev.setup_flow import run_setup
+from subscription_music_dev.setup_flow import CONF_AUTH_METHOD, run_setup
 from tests import DOMAIN
 
 if TYPE_CHECKING:
@@ -42,7 +42,7 @@ def _session(submissions: list[dict[str, object]], previous: dict[str, str] | No
         context=SimpleNamespace(
             kind="setup" if previous is None else "reconfigure", setup_data=previous or {}
         ),
-        form=AsyncMock(side_effect=submissions),
+        form=AsyncMock(side_effect=[{CONF_AUTH_METHOD: "session_json"}, *submissions]),
         finish=AsyncMock(),
         external=AsyncMock(),
     )
