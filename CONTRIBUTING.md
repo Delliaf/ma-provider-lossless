@@ -15,7 +15,7 @@ uv sync --frozen
 ./scripts/run.sh
 ```
 
-The development server stores its configuration and library in `.data/`. Keep it separate from an existing Music Assistant installation. No account is needed for the automated tests.
+The development server stores its configuration and library in `.data/`. Keep it separate from an existing Music Assistant installation. No account is needed for the automated tests. The test HTTP transport rejects non-loopback targets before DNS, so a missed service mock cannot send fixture credentials to the real login endpoint. Keep this guard enabled and use local HTTP servers or synthetic transport responses for new tests; it is not a general socket firewall.
 
 ## Before opening a pull request
 
